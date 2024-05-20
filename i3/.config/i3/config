@@ -164,7 +164,7 @@ for_window [class="transmission-gtk|mkvtoolnix-gui"] move to workspace $ws8
 for_window [class="VirtualBox Manager|VirtualBox Machine"] move to workspace $ws9
 
 # Floating mode by default
-for_window [class="transmission-gtk"] floating enable
+# for_window [class="transmission-gtk"] floating enable
 #for_window [class="mkvtoolnix-gui"] floating enable
 #for_window [class="VirtualBox Manager"] floating enable
 
