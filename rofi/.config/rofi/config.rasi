@@ -2,9 +2,10 @@
  * ROFI Color theme
  */
 
+
 configuration {
-    display-drun: "Applications ";
-    display-window: "Windows : ";
+    display-drun: "Apps";
+    display-window: "Win";
     drun-display-format: "{icon} {name}";
     font: "JetBrainsMonoNerdFont Regular 18";
     modi: "window,run,drun";
