@@ -12,6 +12,8 @@
 
 set $Win Mod4
 set $Alt Mod1
+set $browser brave
+set $Shift Shift
 set $term alacritty
 
 # Font for window titles. Will also be used by the bar unless a different font
@@ -59,10 +61,10 @@ bindsym $Win+k focus up
 bindsym $Win+l focus right
 
 # alternatively, you can use the cursor keys:
-bindsym $Win+Shift+h move left
-bindsym $Win+Shift+j move down
-bindsym $Win+Shift+k move up
-bindsym $Win+Shift+l move right
+bindsym $Win+$Shift+h move left
+bindsym $Win+$Shift+j move down
+bindsym $Win+$Shift+k move up
+bindsym $Win+$Shift+l move right
 
 # split in horizontal orientation
 bindsym $Win+$Alt+h split h
@@ -71,13 +73,13 @@ bindsym $Win+$Alt+h split h
 bindsym $Win+$Alt+v split v
 
 # enter fullscreen mode for the focused container
-bindsym $Win+f fullscreen toggle
+bindsym $Win+$Alt+f fullscreen toggle
 
 # change container layout (stacked, tabbed, toggle split)
-bindsym $Win+e layout toggle split
+bindsym $Win+$Alt+e layout toggle split
 
 # toggle tiling / floating
-bindsym $Win+Shift+space floating toggle
+bindsym $Win+$Shift+space floating toggle
 
 # change focus between tiling / floating windows
 bindsym $Win+t focus mode_toggle
@@ -114,23 +116,23 @@ bindsym $Win+9 workspace number $ws9
 bindsym $Win+0 workspace number $ws10
 
 # move focused container to workspace
-bindsym $Win+Shift+1 move container to workspace number $ws1
-bindsym $Win+Shift+2 move container to workspace number $ws2
-bindsym $Win+Shift+3 move container to workspace number $ws3
-bindsym $Win+Shift+4 move container to workspace number $ws4
-bindsym $Win+Shift+5 move container to workspace number $ws5
-bindsym $Win+Shift+6 move container to workspace number $ws6
-bindsym $Win+Shift+7 move container to workspace number $ws7
-bindsym $Win+Shift+8 move container to workspace number $ws8
-bindsym $Win+Shift+9 move container to workspace number $ws9
-bindsym $Win+Shift+0 move container to workspace number $ws10
+bindsym $Win+$Shift+1 move container to workspace number $ws1
+bindsym $Win+$Shift+2 move container to workspace number $ws2
+bindsym $Win+$Shift+3 move container to workspace number $ws3
+bindsym $Win+$Shift+4 move container to workspace number $ws4
+bindsym $Win+$Shift+5 move container to workspace number $ws5
+bindsym $Win+$Shift+6 move container to workspace number $ws6
+bindsym $Win+$Shift+7 move container to workspace number $ws7
+bindsym $Win+$Shift+8 move container to workspace number $ws8
+bindsym $Win+$Shift+9 move container to workspace number $ws9
+bindsym $Win+$Shift+0 move container to workspace number $ws10
 
 # reload the configuration file
-bindsym $Win+Shift+c reload
+bindsym $Win+$Shift+c reload
 # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
-bindsym $Win+Shift+r restart
+bindsym $Win+$Shift+r restart
 # exit i3 (logs you out of your X session)
-bindsym $Win+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
+bindsym $Win+$Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
@@ -155,13 +157,10 @@ exec_always --no-startup-id feh --bg-scale $HOME/.config/wallpapers/japanese-par
 # Assign Programs to workspaces
 for_window [class="Alacritty|Thunar"] move to workspace $ws1 focus
 for_window [class="Brave-browser"] move to workspace $ws2
-for_window [class="Code|jetbrains-idea-ce"] move to workspace $ws3
+for_window [class="code-oss|Code|jetbrains-idea-ce"] move to workspace $ws3
 for_window [class="Lutris|steam"] move to workspace $ws4
-for_window [class="DBeaver"] move to workspace $ws5
-for_window [class="Thunderbird"] move to workspace $ws6
-for_window [class="Blender"] move to workspace $ws7 focus
-for_window [class="transmission-gtk|mkvtoolnix-gui"] move to workspace $ws8
-for_window [class="VirtualBox Manager|VirtualBox Machine"] move to workspace $ws9
+for_window [class="Deluge-gtk|transmission-gtk|mkvtoolnix-gui"] move to workspace $ws5
+for_window [class="VirtualBox Manager|VirtualBox Machine"] move to workspace $ws6
 
 # Floating mode by default
 # for_window [class="transmission-gtk"] floating enable
@@ -174,7 +173,7 @@ floating_maximum_size 1600 x 1200
 
 # Launching app on startup
 exec $term
-exec brave 
+exec $browser 
 exec_always --no-startup-id udiskie
 
 # Keyboard layout
@@ -187,10 +186,12 @@ exec_always --no-startup-id dunst
 exec_always --no-startup-id picom -b --config $HOME/.config/picom/picom.conf --experimental-backends
 
 # Lock Screen
+bindsym $Win+e exec thunar
+bindsym $Win+w exec $browser
 
 #gap
-gaps inner 10
-gaps outer 7
+gaps inner 0
+gaps outer 0
 for_window [class="."] border pixel 2
 #smart_gaps on
 smart_borders on
@@ -202,10 +203,10 @@ popup_during_fullscreen smart
 # Colors
 
 # class                 border      backgr.     text        indicator   child_border
-client.focused          #CB4B16     #CB4B16     #FDF6E3     #CB4B16     #CB4B16
-client.focused_inactive #494FB6     #494FB6     #FDF6E3     #494FB6     #494FB6
-client.unfocused        #1B6497     #1B6497     #888888     #292d2e     #1B6497
-client.urgent           #B7211F     #ea6962     #FDF6E3     #ea6962     #ea6962
-# client.placeholder      #000000     #0c0c0c     #FDF6E3     #000000     #0c0c0c
+client.focused          #a6da95     #a6da95     #cad3f5     #a6da95     #a6da95
+client.focused_inactive #494FB6     #494FB6     #cad3f5     #494FB6     #494FB6
+client.unfocused        #91d7e3     #91d7e3     #cad3f5     #91d7e3     #91d7e3
+client.urgent           #ed8796     #ed8796     #cad3f5     #ed8796     #ed8796
+# client.placeholder      #000000     #0c0c0c     #000000     #000000     #0c0c0c
 #
 # client.background       #282828
