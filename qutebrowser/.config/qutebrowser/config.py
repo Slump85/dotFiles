@@ -141,7 +141,7 @@ config.set('content.local_content_can_access_file_urls', False, 'file:///home/fr
 # Directory to save downloads to. If unset, a sensible OS-specific
 # default is used.
 # Type: Directory
-c.downloads.location.directory = '~/Downloads'
+c.downloads.location.directory = '~/Téléchargements/'
 
 # When to show the statusbar.
 # Type: String
@@ -191,32 +191,32 @@ c.url.start_pages = 'https://www.ecosia.org/'
 # either a float value with a "pt" suffix, or an integer value with a
 # "px" suffix.
 # Type: String
-c.fonts.default_size = '20px'
+c.fonts.default_size = '14px'
 
 # Font used in the completion widget.
 # Type: Font
-c.fonts.completion.entry = '20px JetBrainsMonoNerdFont'
+c.fonts.completion.entry = '14px JetBrainsMonoNerdFont'
 
 # Font used for the debugging console.
 # Type: Font
-c.fonts.debug_console = '20px JetBrainsMonoNerdFont'
+c.fonts.debug_console = '14px JetBrainsMonoNerdFont'
 
 # Font used for prompts.
 # Type: Font
-c.fonts.prompts = 'default_size JetBrainsMonoNerdFont'
+c.fonts.prompts = '14px JetBrainsMonoNerdFont'
 
 # Font used in the statusbar.
 # Type: Font
-c.fonts.statusbar = '20px JetBrainsMonoNerdFont'
+c.fonts.statusbar = '14px GohuFont14NerdFontMono'
 
 # Font used in the tabs.
 # Type: Font
-c.fonts.tabs.selected = '20px JetBrainsMonoNerdFont'
-c.fonts.tabs.unselected = '20px JetBrainsMonoNerdFont'
+c.fonts.tabs.selected = '14px JetBrainsMonoNerdFont'
+c.fonts.tabs.unselected = '14px JetBrainsMonoNerdFont'
 
 # Default zoom of pages.
 # Type: Number
-c.zoom.default = '150%'
+c.zoom.default = '100%'
 
 c.aliases = {'vs': 'view-source --pygments'}
 
