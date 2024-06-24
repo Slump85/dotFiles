@@ -1,0 +1,5 @@
+export BROWSER='/sbin/brave'
+export EDITOR='/usr/bin/nvim'
+export MAIL='thunderbird'
+export TERM='alacritty'
+export MANPAGER='nvim +Man!'
