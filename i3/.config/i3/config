@@ -188,6 +188,7 @@ exec_always --no-startup-id picom -b --config $HOME/.config/picom/picom.conf --e
 # Lock Screen
 bindsym $Win+e exec thunar
 bindsym $Win+w exec $browser
+bindsym $Alt+k exec ~/dotFiles/scripts/keyboard.sh
 
 #gap
 gaps inner 0
