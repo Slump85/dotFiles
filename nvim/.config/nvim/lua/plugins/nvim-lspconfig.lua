@@ -35,6 +35,7 @@ return {
         "tsserver", --# requires npm to be installed
         "angularls",
         "arduino_language_server",
+        "clangd",
       }
     })
 
