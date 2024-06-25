@@ -3,29 +3,28 @@ local project_name = vim.fn.fnamemodify(vim.fn.getcwd(), ':p:h:t')
 
 -- get the current OS
 local os
-local style_path
-local lombok_path
-local java_path
 local home
 local keymap = vim.keymap
 
+local user = 'c82bvas'
+local jdk_version = '17.0.11+9'
+
 if vim.fn.has('unix') == 1 then
   os = 'linux'
-  home = '/home/franck/'
-  java_path = '/usr/lib/jvm/java-17-openjdk/bin/java'
-  lombok_path = home .. '/.local/share/eclipse/lombok.jar'
-  style_path = home .. '/.local/share/eclipse/'
+  home = '/home/' .. user .. '/.local/share/'
+  -- java_path = '/usr/lib/jvm/java-17-openjdk/bin/java'
 elseif vim.fn.has('win32') == 1 then
   os = 'win'
-  home = 'C:\\Users\\sh4d0w\\AppData\\Local\\JAVA\\'
-  java_path = home .. 'jdk-17.0.9\\bin\\java.exe'
-  lombok_path = home .. 'lombok.jar'
-  style_path = home .. 'JAVA\\style\\'
+  home = 'C:\\Users\\' .. user .. '\\.local\\share\\'
+  -- java_path = home .. 'jdk-' .. jdk_version .. '\\bin\\java.exe'
 end
 
-local workspace_dir = home .. 'Projets/workspaces/' .. project_name
-local jar_path = home .. '/.local/share/eclipse/eclipse.jdt.ls/org.eclipse.jdt.ls.product/target/repository/plugins/org.eclipse.equinox.launcher_1.6.600.v20231106-1826.jar'
-local config_path = home .. 'config_'
+local java_path = home .. 'java/jdk-' .. jdk_version .. '/bin/java'
+local workspace_dir = home .. 'java/Projets/workspaces/' .. project_name
+local jar_path = home .. 'java/eclipse.jdt.ls/org.eclipse.jdt.ls.product/target/repository/plugins/org.eclipse.equinox.launcher_1.6.600.v20231106-1826.jar'
+local config_path = home .. 'java/jdtls/config_' .. os
+local lombok_path = home .. 'java/lombok/lombok.jar'
+local style_path = home .. 'java/style/'
 
 keymap.set("n", "<leader>m", "<CMD>Maven<CR>")
 keymap.set("n", "<leader>me", "<CMD>MavenExec<CR>")
@@ -47,7 +46,7 @@ local config = {
     '--add-opens', 'java.base/java.util=ALL-UNNAMED',
     '--add-opens', 'java.base/java.lang=ALL-UNNAMED',
     '-jar', jar_path,
-    '-configuration', config_path .. os,
+    '-configuration', config_path,
     '-data', workspace_dir
   },
 
