@@ -4,25 +4,35 @@ local opt = vim.opt
 opt.sessionoptions="blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 
 -- Line Numbers
-opt.relativenumber = true
-opt.number = true
+opt.number = true -- display line number
+opt.relativenumber = true -- display relative line number
+opt.numberwidth = 2 -- set width of line number
 
 -- Tabs & Indentation
-opt.tabstop = 2
-opt.shiftwidth = 2
-opt.expandtab = true
+opt.tabstop = 2 -- insert 2 spaces instead of tab
+opt.shiftwidth = 2 -- number of spaces for indentation
+opt.expandtab = true -- replace tab into space
 opt.autoindent = true
+opt.smartindent = true -- enable smart indentation
+opt.breakindent = true -- enable line breaking indentation
+opt.signcolumn = "yes" -- always show sign column
 vim.bo.softtabstop = 2
+
+-- File
+opt.undofile = true -- enable persistent undo
+opt.timeoutlen = 1000 -- set timeout for mapped sequence
+opt.updatetime = 100 -- set faster completion
 
 -- Line Wrapping
 opt.wrap = false
 
 -- Search Settings
-opt.ignorecase = true
+opt.ignorecase = true -- ignore case in search
 opt.smartcase = true
+opt.hlsearch = true -- highlight all matches in search
 
 -- Cursor Line
-opt.cursorline = true
+opt.cursorline = true -- highlight current line
 
 -- Appearance
 opt.termguicolors = true
@@ -43,7 +53,7 @@ opt.splitbelow = true
 opt.iskeyword:append("-")
 
 -- Disable the mouse while in nvim
-opt.mouse = ""
+opt.mouse = "a"
 
 -- Folding
 opt.foldlevel = 20
@@ -53,3 +63,9 @@ opt.foldexpr = "nvim_treesitter#foldexpr()" -- Utilize Treesitter folds
 -- Scrolling
 opt.scrolloff=10
 opt.sidescrolloff=10
+
+-- General Behavior
+opt.showmode = false -- hide display mode
+opt.fileencoding = "utf-8" -- set file encoding to utf-8
+opt.conceallevel = 0 -- show conceallevel in markdown file
+opt.backup = false -- disable backup creation
