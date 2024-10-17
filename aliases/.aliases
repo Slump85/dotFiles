@@ -1,13 +1,62 @@
-NVIM=~/bin/nvim-linux64/bin/
+# configuration
+alias conf='cd ~/.config/'
+alias dotFiles='cd ~/dotFiles'
+alias c-nvim='nvim ~/dotFiles/nvim/.config/nvim'
+alias ca='cat ~/.aliases'
+alias rc='nvim ~/.bashrc'
+alias nva='nvim ~/.aliases'
+alias nvc='nvim ~/.config/nvim/'
+alias search='apt-cache search'
 
-export PATH=$PATH:$NVIM:$SMARTGIT
-alias vim=nvim
-alias v=nvim
-alias coEps='sudo forcepoint-client tls.rag.epsilon.fr --mac 70:a6:cc:f8:c9:2e --user fvl --certaccept'
+# sourcing
+alias src='source ~/.bashrc'
 
-alias g=git
+# listing
+# enable color support of ls and also add handy aliases
+if [ -x /usr/bin/dircolors ]; then
+    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+    alias ls='ls --color=auto'
+    #alias dir='dir --color=auto'
+    #alias vdir='vdir --color=auto'
+    alias grep='grep --color=auto'
+    alias fgrep='fgrep --color=auto'
+    alias egrep='egrep --color=auto'
+fi
+alias ll='ls -alF'
+alias la='ls -Al'
+alias l='ls -CF'
+
+# Utilitaires
+alias updateSrc='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker && ./projet-init-source.sh'
+alias s='cd /d/platformsg2_R_64/workspace/silver/'
+alias sq='cd /d/platformsg2_R_64/workspace/silver_qualification/'
+alias upDeamonAndDocker='sudo systemctl daemon-reload && sudo systemctl restart docker.service'
+alias hlo='cd /d/platformsg2_R_64/workspace/silver/hlo-analyseur-orchestrateur-retraite/'
+alias hloihm='cd /d/platformsg2_R_64/workspace/silver/hlo-analyseur-orchestrateur-retraite/hloihmanaorc/hloihmanaorc-ria/g2-ria/'
+alias hl1='cd /d/platformsg2_R_64/workspace/silver/hl1-instruction-dossier-retraite/'
+alias hl1ihm='cd /d/platformsg2_R_64/workspace/silver/hl1-instruction-dossier-retraite/hl1ihmpen/hl1ihmpen-ria/g2-ria/'
+alias hle='cd /d/platformsg2_R_64/workspace/silver/hle-echeance-retraite-interface/'
+
+# Git
+alias lg='lazygit'
+alias g='git'
+alias gf='git fetch -p --all'
 alias gs='git status'
-alias gpr='git pull --rebase'
 alias gc='git commit'
 alias gcm='git commit -m'
-alias ga='git add'
+alias gpr='git pull --rebase'
+alias gl='git log --oneline'
+alias gr='git restore'
+
+# Navigation
+alias dl='cd /c/Users/c82bvas/Downloads/'
+alias r='ranger'
+
+# Nvim
+alias vim='nvim'
+alias nv='nvim'
+
+# Docker
+alias dcd="echo 'docker-compose down' && docker-compose down"
+alias dock='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker'
+alias dep-doc='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker && ./projet-init-deploy-application.sh'
