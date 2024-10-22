@@ -1,3 +1,8 @@
+# Nvim
+alias vim='nvim'
+alias nv='nvim'
+alias v='nvim .'
+
 # configuration
 alias conf='cd ~/.config/'
 alias dotFiles='cd ~/dotFiles'
@@ -52,11 +57,10 @@ alias gr='git restore'
 alias dl='cd /c/Users/c82bvas/Downloads/'
 alias r='ranger'
 
-# Nvim
-alias vim='nvim'
-alias nv='nvim'
-
 # Docker
 alias dcd="echo 'docker-compose down' && docker-compose down"
 alias dock='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker'
-alias dep-doc='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker && ./projet-init-deploy-application.sh'
+alias deploy='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker && ./projet-init-deploy-application.sh'
+
+# Obsidian
+alias oo='cd /d/Perso/obsidian'
