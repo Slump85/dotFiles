@@ -5,7 +5,9 @@
 --   'craftzdog/solarized-osaka.nvim', -- You can replace this with your favorite colorscheme
 --   lazy = false, -- We want the colorscheme to load immediately when starting Neovim
 --   priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
---   opts = {},
+--   opts = {
+--     transparent = true,
+--   },
 --   config = function(_, opts)
 --     require('solarized-osaka').setup(opts) -- Replace this with your favorite colorscheme
 --     vim.cmd("colorscheme solarized-osaka") -- Replace this with your favorite colorscheme
@@ -28,7 +30,7 @@
 --   priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
 --   opts = {
 --     -- Replace this with your scheme-specific settings or remove to use the defaults
---     -- transparent = true,
+--     transparent = true,
 --     background = {
 --       -- light = "lotus",
 --       dark = "wave", -- "wave, dragon"
@@ -48,7 +50,7 @@
 --   priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
 --   opts = {
 --     -- Replace this with your scheme-specific settings or remove to use the defaults
---     -- transparent = true,
+--     transparent = true,
 --     style = "night", -- other variations "storm, night, moon, day"
 --   },
 --   config = function(_, opts)
@@ -66,7 +68,11 @@ return {
   priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
   opts = {
   --   -- Replace this with your scheme-specific settings or remove to use the defaults
-    -- transparent = true,
+    transparent = true,
+    styles = {
+      sidebars = "transparent",
+      floats = "transparent",
+    },
     flavour = "macchiato", -- "latte, frappe, macchiato, mocha"
   },
   config = function(_, opts)
