@@ -13,6 +13,8 @@ alias nva='nvim ~/.aliases'
 alias nvc='nvim ~/.config/nvim/'
 alias search='apt-cache search'
 
+alias docker-compose='docker compose'
+
 # sourcing
 alias src='source ~/.bashrc'
 
@@ -41,26 +43,29 @@ alias hloihm='cd /d/platformsg2_R_64/workspace/silver/hlo-analyseur-orchestrateu
 alias hl1='cd /d/platformsg2_R_64/workspace/silver/hl1-instruction-dossier-retraite/'
 alias hl1ihm='cd /d/platformsg2_R_64/workspace/silver/hl1-instruction-dossier-retraite/hl1ihmpen/hl1ihmpen-ria/g2-ria/'
 alias hle='cd /d/platformsg2_R_64/workspace/silver/hle-echeance-retraite-interface/'
+alias alize='ssh c82bvas@alize'
 
 # Git
 alias lg='lazygit'
 alias g='git'
-alias gf='git fetch -p --all'
-alias gs='git status'
-alias gc='git commit'
-alias gcm='git commit -m'
-alias gpr='git pull --rebase'
-alias gl='git log --oneline'
-alias gr='git restore'
+alias gf='g fetch -p --all'
+alias gs='g status'
+alias gc='g commit'
+alias gcm='g commit -m'
+alias gpr='g pull --rebase'
+alias gl='g log --oneline'
+alias gr='g restore'
+alias ga='g add'
 
 # Navigation
 alias dl='cd /c/Users/c82bvas/Downloads/'
 alias r='ranger'
 
 # Docker
-alias dcd="echo 'docker-compose down' && docker-compose down"
+alias dcd="echo 'docker compose down' && docker compose down"
 alias dock='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker'
 alias deploy='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker && ./projet-init-deploy-application.sh'
+alias init='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker && ./projet-init-source.sh'
 
 # Obsidian
 alias oo='cd /d/Perso/obsidian'
