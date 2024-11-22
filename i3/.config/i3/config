@@ -177,10 +177,12 @@ floating_maximum_size 1600 x 1200
 # Launching app on startup
 exec $term
 exec $browser 
+exec steam
 exec_always --no-startup-id udiskie
 
 # Keyboard layout
-exec --no-startup-id setxkbmap -layout "us" -variant "alt-intl"
+# exec --no-startup-id setxkbmap -layout "us" -variant "alt-intl"
+# exec localectl set-x11-keymap us pc105 us-intl caps:ctrl_shited_capslock
 
 # Notification
 exec_always --no-startup-id dunst
@@ -194,7 +196,7 @@ bindsym $Win+w exec $browser
 bindsym $Alt+k exec ~/dotFiles/scripts/keyboard.sh
 
 # Resolution change
-bindsym $Win+$Ctrl+s exec ~/dotFiles/scripts/resolution.sh
+bindsym $Win+$Ctrl+s exec $HOME/dotFiles/scripts/resolution.sh
 
 #gap
 gaps inner 0
