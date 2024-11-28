@@ -193,16 +193,15 @@ exec_always --no-startup-id picom -b --config $HOME/.config/picom/picom.conf --e
 # Lock Screen
 bindsym $Win+e exec thunar
 bindsym $Win+w exec $browser
-bindsym $Alt+k exec ~/dotFiles/scripts/keyboard.sh
 
 # Resolution change
 bindsym $Win+$Ctrl+s exec $HOME/dotFiles/scripts/resolution.sh
 
 #gap
-gaps inner 0
-gaps outer 0
-for_window [class="."] border pixel 2
-#smart_gaps on
+gaps inner 5
+gaps outer 5
+for_window [class="."] border pixel 1
+smart_gaps on
 smart_borders on
 hide_edge_borders smart_no_gaps
 
@@ -212,10 +211,10 @@ popup_during_fullscreen smart
 # Colors
 
 # class                 border      backgr.     text        indicator   child_border
-client.focused          #a6da95     #a6da95     #cad3f5     #a6da95     #a6da95
-client.focused_inactive #494FB6     #494FB6     #cad3f5     #494FB6     #494FB6
-client.unfocused        #91d7e3     #91d7e3     #cad3f5     #91d7e3     #91d7e3
-client.urgent           #ed8796     #ed8796     #cad3f5     #ed8796     #ed8796
+client.focused          #a6da95     #a6da95     ${colors.background}     #a6da95     #a6da95
+client.focused_inactive #494FB6     #494FB6     ${colors.background}     #494FB6     #494FB6
+client.unfocused        #91d7e3     #91d7e3     ${colors.background}     #91d7e3     #91d7e3
+client.urgent           #ed8796     #ed8796     ${colors.background}     #ed8796     #ed8796
 # client.placeholder      #000000     #0c0c0c     #000000     #000000     #0c0c0c
 #
 # client.background       #282828
