@@ -1,0 +1,204 @@
+"" Base Settings
+"" ========================================================
+set clipboard+=unnamed
+set clipboard+=ideaput
+set incsearch
+set number
+set relativenumber
+set showmode
+set scrolloff=10
+set hlsearch
+set ignorecase
+set smartcase
+
+"" Plugins
+"" ========================================================
+set idearefactormode=keep
+set surround
+set commentary
+set ideajoin
+set multiple-cursors
+
+"" Editing .ideavimrc
+"" ========================================================
+nnoremap \e :e ~/.ideavimrc<CR>
+nnoremap \r :action IdeaVim.ReloadVimRc.reload<CR>
+
+"" WhichKey Settings
+"" ========================================================
+set which-key
+" disable the timeout option
+set notimeout
+" increase the timeoutlen (default: 1000), don't add space around the equal sign
+set timeoutlen=5000
+let g:WhichKey_FontFamily = "JetBrainsMono NFM Regular"
+let g:WhichKey_FontSize = 12
+let g:WhichKey_CommandColor = "#8aadf4"
+let g:WhichKey_PrefixColor = "#ed8796"
+let g:WhichKey_SortOrder = "by_key_prefix_first"
+let g:WhichKey_ShowVimActions = "true"
+let g:WhichKeyDesc_goto_top = "gg goto first line"
+let g:WhichKey_ShowTypedSequence = "true"
+let g:WhichKeyDesc_zen_mode = "<leader>dz Toggle Zen mode"
+let g:WhichKeyDesc_edit_ideavimrc = "\\e Edit IdeaVimRc file"
+let g:WhichKeyDesc_reload_ideavimrc = "\\r Reload IdeaVimRc file"
+let g:WhichKeyDesc_collapse_para = "zc Collapse paragraph"
+let g:WhichKeyDesc_expand_para = "zo Expand paragraph"
+let g:WhichKeyDesc_show_bar = "<leader>b Show Bar"
+let g:WhichKeyDesc_commentary = "<leader>c Comment line by line"
+let g:WhichKeyDesc_reformat_code = "<leader>= ReformatCode"
+let g:WhichKeyDesc_generate = "<leader>G Open generate panel"
+let g:WhichKeyDesc_selectInProject = "<leader>sp Select File in project"
+let g:WhichKeyDesc_JavaNewClass = "<leader>Jnc Create new JAVA Class"
+
+"" Keymapping
+"" ========================================================
+nnoremap <C-c> <Esc>:noh<CR>
+""" The leader Key
+let mapleader=" "
+""" Personal keymap
+inoremap jk <Esc>
+nnoremap yw yiw
+nnoremap y' yi'
+nnoremap y" yi"
+nnoremap y( yi(
+nnoremap y[ yi[
+nnoremap y{ yi{
+nnoremap vw viw
+nnoremap v' vi'
+nnoremap v" vi"
+nnoremap v( vi(
+nnoremap v[ vi[
+nnoremap v{ vi{
+nnoremap dw diw
+nnoremap d' di'
+nnoremap d" di"
+nnoremap d( di(
+nnoremap d[ di[
+nnoremap d{ di{
+nnoremap cw ciw
+nnoremap c' ci'
+nnoremap c" ci"
+nnoremap c( ci(
+nnoremap c[ ci[
+nnoremap c{ ci{
+nnoremap U <C-r>
+nnoremap <Esc> :noh<CR>
+""nnoremap <s-j> :action MoveLineDown<CR>
+""nnoremap <s-k> :action MoveLineUp<CR>
+nnoremap <C-n> <Plug>NextWholeOccurrence
+xnoremap <C-n> <Plug>NextWholeOccurrence
+nnoremap g<C-n> <Plug>NextOccurrence
+xnoremap g<C-n> <Plug>NextOccurrence
+xnoremap <C-x> <Plug>SkipOccurrence
+xnoremap <C-p> <Plug>RemoveOccurrence
+nnoremap <c-r> :action RecentFiles<CR>
+
+"" Navigation
+"" ========================================================
+nnoremap <c-\> :action SplitVertically<CR>
+nnoremap <c--> :action SplitHorizontally<CR>
+nnoremap <c-=> :action Unsplit<CR>
+nnoremap <c-m> :action MoveEditorToOppositeTabGroup<CR>
+sethandler <c-j> a:vim
+sethandler <c-k> a:vim
+nnoremap <c-h> <c-w>h
+nnoremap <c-l> <c-w>l
+nnoremap <c-j> <c-w>j
+nnoremap <c-k> <c-w>k
+nnoremap <s-TAB> :action PreviousTab<CR>
+nnoremap <TAB> :action NextTab<CR>
+nnoremap <leader>sp :action SelectInProjectView<CR>
+
+"" Save
+nnoremap <C-s> :action SaveAll<CR>
+nnoremap <C-q> :action CloseContent<CR>
+
+"" Indentations
+"" ========================================================
+vnoremap < <gv
+vnoremap > >gv
+
+"" Navigation on methods
+"" ========================================================
+nnoremap [[ :action MethodUp<CR>
+nnoremap ]] :action MethodDown<CR>
+
+"" Collapse or Expand
+"" ========================================================
+nnoremap zc :action CollapseRegion<CR>
+nnoremap zo :action ExpandRegion<CR>
+
+"" Tool windows
+"" ========================================================
+nnoremap <c-p> :action JumpToLastWindow<CR>
+nnoremap <c-x> :action HideAllWindows<CR>
+
+"" Leader commands
+"" ========================================================
+" Changes the word under the cursor, such that `.` will repeat with the next occurrence of the word
+nnoremap <leader>j *``cgn
+nnoremap <leader>rf :action RenameFile<CR>
+nnoremap <leader>ff :action SearchEverywhere<CR>
+nnoremap <leader>ra :action RunAnything<CR>
+nnoremap <leader>gg :action Git.menu<CR>
+nnoremap <leader>gb :action Git.Branches<CR>
+nnoremap <leader>gP :action Vcs.Push<CR>
+nnoremap <leader>gPf :action Vcs.Push.Force<CR>
+nnoremap <leader>gf :action Git.Fetch<CR>
+nnoremap <leader>gp :action Git.Pull<CR>
+nnoremap <leader>gU :action Vcs.UpdateProject<CR>
+nnoremap <leader>G :action Generate<CR>
+nnoremap <leader>= :action ReformatCode<CR>
+nnoremap <leader>ss :action Stop<CR>
+nnoremap <leader>sd :action Debug<CR>
+nnoremap <leader>gc :action ActivateCommitToolWindow<CR>
+nnoremap <leader>gg :action ActivateVersionControlToolWindow<CR>
+""" Maven
+nnoremap <leader>mr :action ExternalSystem.ProjectRefreshAction<CR>
+nnoremap <leader>ms :action Maven.SyncIncrementally<CR> " reload all maven project (from maven panel)
+nnoremap <leader>mri :action Maven.ReimportProject<CR> " reimport projects
+""" Distraction Free Mode
+nnoremap <leader>dz :action ToggleDistractionFreeMode<CR>
+""" Terminal
+nnoremap <c-t> :action ActivateTerminalToolWindow<CR>
+nnoremap <leader>t :action Terminal.OpenInTerminal<CR>
+nnoremap <leader>en :action EditSourceInNewWindow<CR>
+nnoremap <leader>n :action NextWindow<CR>
+nnoremap <leader>qa :action CloseAllEditors<CR>
+nnoremap <leader>sv :action SelectInProjectView<CR>
+""" Editing source code
+nnoremap <leader>zc :action CollapseAllRegions<CR>
+nnoremap <leader>zo :action ExpandAllRegions<CR>
+nnoremap <leader>c :action CommentByLineComment<CR>
+vnoremap <leader>c :action CommentByLineComment<CR>
+" Popup navigation
+inoremap <C-j> :action PopupMenu-selectNext
+inoremap <C-k> :action PopupMenu-selectPrev
+
+nnoremap <leader>r :action Refactorings.QuickListPopupAction<CR>
+nnoremap <leader>= :action ReformatCode<CR>
+nnoremap <leader>o :action OptimizeImports<CR>
+nnoremap <leader>l :action RecentLocations<CR>
+nnoremap <leader>h  :action LocalHistory.ShowHistory<CR>
+nnoremap ge :action GotoNextError<CR>
+nnoremap gE :action GotoPreviousError<CR>
+""" Searching and Source Code Navigation
+nnoremap <leader>u :action FindUsages<CR>
+nnoremap <leader>s :action GotoRelated<CR>
+nnoremap <leader>h :action CallHierarchy<CR>
+nnoremap <leader>b :action ShowNavBar<CR>
+""" Go to code
+nnoremap <leader>gi :action GotoImplementation<CR>
+nnoremap <leader>gd :action GotToTypeDeclaration<CR>
+nnoremap <leader>gp :action GotToSuperMethod<CR>
+nnoremap <leader>gt :action GotoTest<CR>
+nnoremap <leader>gu :action ShowUsages<CR>
+nnoremap <leader>gb :action Back<CR>
+nnoremap <leader>gf :action Forward<CR>
+nnoremap <leader>gs :action GotoSymbol<CR>
+
+nnoremap <leader>RR :action Rerun<CR>
+
+""" Creation Java class
+nnoremap <leader>Jnc :action NewClass<CR>
