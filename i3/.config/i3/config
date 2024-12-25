@@ -10,7 +10,7 @@
 #
 # Please see https://i3wm.org/docs/userguide.html for a complete reference!
 
-set $SCRIPTS $HOME/dotFiles/scripts
+set $SCRIPTS $HOME/dotFiles/scripts/bin
 set $Win Mod4
 set $Alt Mod1
 set $browser brave
@@ -195,7 +195,7 @@ bindsym $Win+e exec thunar
 bindsym $Win+w exec $browser
 
 # Resolution change
-bindsym $Win+$Ctrl+s exec $HOME/dotFiles/scripts/resolution.sh
+bindsym $Win+$Ctrl+s exec $SCRIPTS/resolution.sh
 
 #gap
 gaps inner 5
