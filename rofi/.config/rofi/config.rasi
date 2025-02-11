@@ -7,10 +7,11 @@ configuration {
     display-drun: "Apps";
     display-window: "Win";
     drun-display-format: "{icon} {name}";
-    font: "JetBrainsMonoNerdFont Regular 18";
+    font: "JetBrainsMonoNerdFont Regular 12";
     modi: "window,run,drun";
     show-icons: true;
     icon-theme: "Papirus";
+    dpi: 157;
 }
 
 * {
@@ -60,6 +61,7 @@ window {
     background-color: @background;
     border:           2;
     padding:          2;
+    width: 30%;
 }
 
 mainbox {
