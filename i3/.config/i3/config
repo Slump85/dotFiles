@@ -15,7 +15,7 @@ set $Win Mod4
 set $Alt Mod1
 set $browser brave
 set $Shift Shift
-set $term alacritty
+set $term kitty
 
 # Font for window titles. Will also be used by the bar unless a different font
 # is used in the bar {} block below.
@@ -202,6 +202,8 @@ for_window [class="discord"] move to workspace $ws7
 exec $term
 exec $browser 
 exec lutris
+exec idea
+exec flameshot
 exec_always --no-startup-id udiskie
 
 # Keyboard layout

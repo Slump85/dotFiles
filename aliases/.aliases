@@ -7,7 +7,7 @@ alias perso='cd /d/Perso/'
 
 # configuration
 alias conf='cd ~/.config/'
-alias dotFiles='cd ~/dotFiles'
+alias dot='cd ~/dotFiles'
 alias c-nvim='nvim ~/dotFiles/nvim/.config/nvim'
 alias ca='cat ~/.aliases'
 alias nvrc='nvim ~/.bashrc'
