@@ -5,7 +5,9 @@
 --   'craftzdog/solarized-osaka.nvim', -- You can replace this with your favorite colorscheme
 --   lazy = false, -- We want the colorscheme to load immediately when starting Neovim
 --   priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
---   opts = {},
+--   opts = {
+--     transparent = true,
+--   },
 --   config = function(_, opts)
 --     require('solarized-osaka').setup(opts) -- Replace this with your favorite colorscheme
 --     vim.cmd("colorscheme solarized-osaka") -- Replace this with your favorite colorscheme
@@ -21,24 +23,24 @@
 -- }
 
 -- Kanagawa Theme (Original)
-return {
-  -- https://github.com/rebelot/kanagawa.nvim
-  'rebelot/kanagawa.nvim', -- You can replace this with your favorite colorscheme
-  lazy = false, -- We want the colorscheme to load immediately when starting Neovim
-  priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
-  opts = {
-    -- Replace this with your scheme-specific settings or remove to use the defaults
-    -- transparent = true,
-    background = {
-      -- light = "lotus",
-      dark = "wave", -- "wave, dragon"
-    },
-  },
-  config = function(_, opts)
-    require('kanagawa').setup(opts) -- Replace this with your favorite colorscheme
-    vim.cmd("colorscheme kanagawa") -- Replace this with your favorite colorscheme
-  end
-}
+-- return {
+--   -- https://github.com/rebelot/kanagawa.nvim
+--   'rebelot/kanagawa.nvim', -- You can replace this with your favorite colorscheme
+--   lazy = false, -- We want the colorscheme to load immediately when starting Neovim
+--   priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
+--   opts = {
+--     -- Replace this with your scheme-specific settings or remove to use the defaults
+--     transparent = true,
+--     background = {
+--       -- light = "lotus",
+--       dark = "wave", -- "wave, dragon"
+--     },
+--   },
+--   config = function(_, opts)
+--     require('kanagawa').setup(opts) -- Replace this with your favorite colorscheme
+--     vim.cmd("colorscheme kanagawa") -- Replace this with your favorite colorscheme
+--   end
+-- }
 
 -- Tokyo Night Theme
 -- return {
@@ -48,7 +50,7 @@ return {
 --   priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
 --   opts = {
 --     -- Replace this with your scheme-specific settings or remove to use the defaults
---     -- transparent = true,
+--     transparent = true,
 --     style = "night", -- other variations "storm, night, moon, day"
 --   },
 --   config = function(_, opts)
@@ -58,22 +60,26 @@ return {
 -- }
 
 -- Catppuccin Theme
--- return {
---   -- https://github.com/catppuccin/nvim
---   'catppuccin/nvim',
---   name = "catppuccin", -- name is needed otherwise plugin shows up as "nvim" due to github URI
---   lazy = false, -- We want the colorscheme to load immediately when starting Neovim
---   priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
---   opts = {
---   --   -- Replace this with your scheme-specific settings or remove to use the defaults
---     -- transparent = true,
---     flavour = "mocha", -- "latte, frappe, macchiato, mocha"
---   },
---   config = function(_, opts)
---     require('catppuccin').setup(opts) -- Replace this with your favorite colorscheme
---     vim.cmd("colorscheme catppuccin") -- Replace this with your favorite colorscheme
---   end
--- }
+return {
+  -- https://github.com/catppuccin/nvim
+  'catppuccin/nvim',
+  name = "catppuccin", -- name is needed otherwise plugin shows up as "nvim" due to github URI
+  lazy = false, -- We want the colorscheme to load immediately when starting Neovim
+  priority = 1000, -- Load the colorscheme before other non-lazy-loaded plugins
+  opts = {
+  --   -- Replace this with your scheme-specific settings or remove to use the defaults
+    transparent = true,
+    styles = {
+      sidebars = "transparent",
+      floats = "transparent",
+    },
+    flavour = "macchiato", -- "latte, frappe, macchiato, mocha"
+  },
+  config = function(_, opts)
+    require('catppuccin').setup(opts) -- Replace this with your favorite colorscheme
+    vim.cmd("colorscheme catppuccin") -- Replace this with your favorite colorscheme
+  end
+}
 
 -- Sonokai Theme
 -- return {
