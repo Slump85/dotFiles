@@ -73,7 +73,7 @@ semantic_escape_chars = ",│`|:\"' ()[]{}<>"
 
 [window]
 decorations = "full"
-opacity = 0.80
+opacity = 0.85
 startup_mode = "Windowed"
 
 [window.dimensions]

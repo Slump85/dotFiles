@@ -1,9 +1,5 @@
-NVIM=~/bin/nvim-linux64/bin/
-
-export PATH=$PATH:$NVIM
-
-# Perso
-alias perso='cd /d/Perso/'
+# Claude Code
+alias cc='claude --dangerously-bypass-permissions'
 
 # configuration
 alias conf='cd ~/.config/'
@@ -14,9 +10,6 @@ alias nvrc='nvim ~/.bashrc'
 alias nva='nvim ~/.aliases'
 alias nvc='nvim ~/.config/nvim/'
 alias search='apt-cache search'
-
-# sourcing
-alias src='source ~/.bashrc'
 
 # listing
 # enable color support of ls and also add handy aliases
@@ -33,25 +26,6 @@ alias ll='ls -alF'
 alias la='ls -Al'
 alias l='ls -CF'
 
-# Utilitaires
-alias updateSrc='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker && ./projet-init-source.sh'
-alias s='cd /d/platformsg2_R_64/workspace/silver/'
-alias sq='cd /d/platformsg2_R_64/workspace/silver_qualification/'
-alias upDeamonAndDocker='sudo systemctl daemon-reload && sudo systemctl restart docker.service'
-
-alias hlo='cd /d/platformsg2_R_64/workspace/silver/hlo-analyseur-orchestrateur-retraite/'
-alias hloi='cd /d/platformsg2_R_64/workspace/silver/hlo-analyseur-orchestrateur-retraite-interface/'
-alias hloe='cd /d/platformsg2_R_64/workspace/silver/hlo-analyseur-orchestrateur-retraite-entite/hlosrvanaorc-entite/'
-alias hloihm='cd /d/platformsg2_R_64/workspace/silver/hlo-analyseur-orchestrateur-retraite/hloihmanaorc/hloihmanaorc-ria/g2-ria/'
-alias hl1='cd /d/platformsg2_R_64/workspace/silver/hl1-instruction-dossier-retraite/'
-alias hl1e='cd /d/platformsg2_R_64/workspace/silver/hl1-instruction-dossier-retraite-entite/hl1gespen-entite/'
-alias hl1i='cd /d/platformsg2_R_64/workspace/silver/hl1-instruction-dossier-retraite-interface/'
-alias hl1ihm='cd /d/platformsg2_R_64/workspace/silver/hl1-instruction-dossier-retraite/hl1ihmpen/hl1ihmpen-ria/g2-ria/'
-alias hle='cd /d/platformsg2_R_64/workspace/silver/hle-echeance-retraite/'
-alias hlei='cd /d/platformsg2_R_64/workspace/silver/hle-echeance-retraite-interface/'
-alias hlee='cd /d/platformsg2_R_64/workspace/silver/hle-echeance-retraite-entite/hlesrvechret-entite/'
-alias hlx='cd /d/platformsg2_R_64/workspace/silver/hlx-librairies-transverses/'
-
 # Git
 alias g='lazygit'
 alias gf='git fetch -p --all'
@@ -65,25 +39,9 @@ alias gC='git checkout'
 alias gCd='git checkout develop'
 alias gP='git push'
 
-# Navigation
-alias dl='cd /c/Users/c82bvas/Downloads/'
-alias r='ranger'
 
 # Nvim
 alias vim='nvim'
 alias nv='nvim'
 alias v='nvim .'
 
-# Docker
-alias dock='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker'
-alias deploy='cd /d/platformsg2_R_64/workspace/hlxenv-config-linux/docker && ./projet-init-deploy-application.sh'
-alias dcd='docker compose down'
-
-# Maven
-alias mcit='mvn -nsu clean install -T4 -P !toolchain,!quality,!ria,!dd -f pom.xml'
-alias mci='mvn -nsu clean install -T4 -DskipTests=true -P !toolchain,!quality,!ria,!dd -f pom.xml'
-
-# Obsidian
-alias oo='cd /d/Perso/obsidian/'
-alias sirLog='tail -f /d/platformsg2_R_64/redhat/silver/sir5/standalone/log/server.log'
-alias sinLog='tail -f /d/platformsg2_R_64/redhat/silver/sin4/standalone/log/server.log'

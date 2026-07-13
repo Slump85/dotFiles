@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# --- Args ---
+if [ "$#" -ne 2 ]; then
+  echo "Usage: $0 <dossier_entree> <dossier_sortie>"
+  exit 1
+fi
+
+INDIR="$1"
+OUTDIR="$2"
+
+# --- Checks ---
+if [ ! -d "$INDIR" ]; then
+  echo "Erreur: le dossier d'entrée n'existe pas ou n'est pas un dossier: $INDIR" >&2
+  exit 1
+fi
+
+# Test strict demandé: le dossier de sortie doit déjà exister
+if [ ! -d "$OUTDIR" ]; then
+  echo "Erreur: le dossier de sortie n'existe pas. Crée-le d'abord: $OUTDIR" >&2
+  exit 1
+fi
+
+# --- Perf settings ---
+# Par défaut: utiliser tous les cœurs (ajustable via JOBS=)
+JOBS="${JOBS:-$(nproc)}"
+
+# Fonction de conversion d'un fichier (appelée en parallèle)
+convert_one() {
+  local in_file="$1"
+
+  # Chemin relatif par rapport à INDIR
+  local rel="${in_file#"$INDIR"/}"
+
+  # Chemin de sortie en miroir (en .mp3)
+  local out_file="$OUTDIR/${rel%.flac}.mp3"
+  local out_dir
+  out_dir="$(dirname "$out_file")"
+  mkdir -p "$out_dir"
+
+  ffmpeg -hide_banner -nostdin -y \
+    -i "$in_file" \
+    -map 0:a:0 \
+    -vn \
+    -ar 44100 \
+    -af "aformat=sample_fmts=s16:channel_layouts=stereo" \
+    -c:a libmp3lame -b:a 320k \
+    -map_metadata -1 \
+    "$out_file"
+}
+
+export -f convert_one
+export INDIR OUTDIR
+
+# --- Run ---
+# Utilise GNU parallel si dispo (meilleur pour gros volumes), sinon xargs -P.
+if command -v parallel >/dev/null 2>&1; then
+  find "$INDIR" -type f \( -iname '*.flac' \) -print0 \
+    | parallel -0 -j "$JOBS" --no-notice convert_one {}
+else
+  find "$INDIR" -type f \( -iname '*.flac' \) -print0 \
+    | xargs -0 -n 1 -P "$JOBS" bash -c 'convert_one "$0"' 
+fi
+

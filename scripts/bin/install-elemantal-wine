@@ -1,0 +1,24 @@
+#!/bin/env sh
+
+if [ ! -d "$HOME/tmp_install" ]; then
+  mkdir -p $HOME/tmp_install
+fi
+
+cd $HOME/tmp_install
+git clone https://gitlab.winehq.org/ElementalWarrior/wine.git ElementalWarrior-wine
+
+cd ElementalWarrior-wine
+mkdir wine{32,64}-build/ wine-install/
+
+cd wine64-build/
+$HOME/tmp_install/ElementalWarrior-wine/configure --prefix=$HOME/tmp_install/ElementalWarrior-wine/wine-install --enable-win64
+make
+
+cd $HOME/tmp_install/ElementalWarrior-wine/wine32-build/
+PKG_CONFIG_PATH=/usr/lib32/pkgconfig $HOME/tmp_install/ElementalWarrior-wine/configure --with-wine64=$HOM/tmp_install/ElementalWarrior-wine/wine64-build --prefix=$HOME/tmp_install/ElementalWarrior-wine/wine-install
+make
+
+make install
+
+cd $HOME/tmp_install/ElementalWarrior-wine/wine64-build
+make install

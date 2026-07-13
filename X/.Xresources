@@ -1,3 +1,119 @@
 Xft.dpi: 157
 
-*test: #000000
+*background: #24273a
+*foreground: #cad3f5
+*cursorColor: #f4dbd6
+
+! black
+*color0: #494d64
+*color8: #5b6078
+
+! red
+*color1: #ed8796
+*color9: #ed8796
+
+! green
+*color2: #a6da95
+*color10: #a6da95
+
+! yellow
+*color3: #eed49f
+*color11: #eed49f
+
+! blue
+*color4: #8aadf4
+*color12: #8aadf4
+
+! magenta
+*color5: #f5bde6
+*color13: #f5bde6
+
+! cyan
+*color6: #8bd5ca
+*color14: #8bd5ca
+
+! white
+*color7: #b8c0e0
+*color15: #a5adcb
+
+
+
+*rosewater: #f4dbd6
+*flamingo: #f0c6c6
+*pink: #f5bde6
+*mauve: #c6a0f6
+*red: #ed8796
+*maroon: #ee99a0
+*peach: #f5a97f 
+*yellow: #eed49f
+*green: #a6da95
+*teal: #8bd5ca
+*sky: #91d7e3
+*sapphire: #7dc4e4
+*blue: #8aadf4
+*lavender: #b7bdf8
+*text: #cad3f5
+*subtext1: #b8c0e0
+*subtext0: #a5adcb
+*overlay2: #939ab7
+*overlay1: #8087a2
+*overlay0: #6e738d
+*surface2: #5b6078
+*surface1: #494d64
+*surface0: #363a4f
+*base: #24273a
+*mantle: #1e2030
+*crust: #181926
+*black: #000000
+*transparent: #00000000
+
+! ============================================================================
+! WIDGET PROTON VPN (protonvpn.py)
+! ============================================================================
+
+! État connecté
+protonvpn.color.connected: #a6da95
+
+! État déconnecté
+protonvpn.color.disconnected: #ed8796
+
+! ============================================================================
+! WIDGET DISQUE (disk_usage.py)
+! ============================================================================
+
+! État normal (< 50%)
+disk.color.low: #ed8796
+
+! État moyen (50-75%)
+disk.color.medium: #f5a97f 
+
+! État critique (> 75%)
+disk.color.high: #a6da95
+
+! ============================================================================
+! CALENDRIER WIDGET (calendar_widget.py)
+! ============================================================================
+
+! Fond de la fenêtre
+calendar.background: #24273a
+
+! Texte principal
+calendar.foreground: #cad3f5
+
+! Titre du mois/année
+calendar.header: #2ecc71
+
+! Jour courant (surbrillance)
+calendar.today: #e74c3c
+
+! Week-ends (légèrement grisé)
+calendar.weekend: #555555
+
+! Boutons de navigation
+calendar.button: #2d2d2d
+
+! Effet hover sur les éléments
+calendar.hover: #3a3a3a
+
+! Transparence (0.0 = invisible, 1.0 = opaque)
+calendar.alpha: 0.95

@@ -33,5 +33,6 @@ if [ -d /etc/X11/xinit/xinitrc.d ] ; then
 fi
 
 #exec i3
-exec hyprland.desktop
-
+if uwsm check may-start && uwsm select; then
+	exec uwsm start default
+fi

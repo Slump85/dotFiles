@@ -1,0 +1,49 @@
+// vim:ts=4:sw=4:et
+{
+    "border": "pixel",
+    "current_border_width": 2,
+    "floating": "auto_off",
+    "geometry": {
+       "height": 2120,
+       "width": 1916,
+       "x": 1,
+       "y": 36
+    },
+    "marks": [],
+    "name": "Lutris",
+    "percent": 0.5,
+    "swallows": [
+       {
+       // "class": "^net\\.lutris\\.Lutris$",
+       // "instance": "^net\\.lutris\\.Lutris$",
+       // "machine": "^r2d2$",
+       // "title": "^Lutris$"
+       }
+    ],
+    "type": "con"
+}
+
+{
+    "border": "pixel",
+    "current_border_width": 2,
+    "floating": "auto_off",
+    "geometry": {
+       "height": 1770,
+       "width": 3441,
+       "x": 397,
+       "y": 35
+    },
+    "marks": [],
+    "name": "Steam",
+    "percent": 0.5,
+    "swallows": [
+       {
+       // "class": "^steam$",
+       // "instance": "^steamwebhelper$",
+       // "machine": "^r2d2$",
+       // "title": "^Steam$"
+       }
+    ],
+    "type": "con"
+}
+
