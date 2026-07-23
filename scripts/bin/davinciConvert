@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# -------------------------------------------------------------
+#
+# davinciConvert — Convertit des vidéos (MP4 H.264/H.265, audio AAC)
+# vers un intermédiaire DNxHR .mov + audio PCM, importable dans
+# DaVinci Resolve version gratuite (Linux), qui ne décode pas les
+# codecs propriétaires. Résout le cas « mes MP4 n'apparaissent pas
+# dans le Media Pool ».
+#
+# Usage : davinciConvert [-p sq|hq|lb] [-o dossier_sortie] [-f] <fichier|dossier> [...]
+#   -p  Profil DNxHR : sq (défaut), hq, lb
+#   -o  Dossier de sortie (sinon le .mov est créé à côté de la source)
+#   -f  Forcer la reconversion même si le .mov existe déjà
+#   -h  Afficher l'aide
+#
+# -------------------------------------------------------------
+set -euo pipefail
+
+# --- Couleurs ---
+RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
+
+# --- Valeurs par défaut ---
+PROFILE="sq"
+OUTDIR=""
+FORCE=false
+
+usage() {
+  echo "Usage : $0 [-p sq|hq|lb] [-o dossier_sortie] [-f] <fichier|dossier> [...]" >&2
+  echo "  -p  Profil DNxHR : sq (défaut), hq, lb" >&2
+  echo "  -o  Dossier de sortie (défaut : à côté de chaque source)" >&2
+  echo "  -f  Forcer la reconversion si le .mov existe déjà" >&2
+  echo "  -h  Afficher cette aide" >&2
+  exit "${1:-0}"
+}
+
+# --- Options ---
+while getopts "p:o:fh" opt; do
+  case "$opt" in
+    p) PROFILE="$OPTARG" ;;
+    o) OUTDIR="$OPTARG" ;;
+    f) FORCE=true ;;
+    h) usage 0 ;;
+    *) usage 1 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+# --- Arguments ---
+if [ "$#" -eq 0 ]; then
+  echo -e "${RED}Erreur : aucun fichier ou dossier fourni.${NC}" >&2
+  usage 1
+fi
+
+# --- Profil -> codec DNxHR (tous en yuv422p 8 bits) ---
+case "$PROFILE" in
+  sq) DNX_PROFILE="dnxhr_sq" ;;
+  hq) DNX_PROFILE="dnxhr_hq" ;;
+  lb) DNX_PROFILE="dnxhr_lb" ;;
+  *)  echo -e "${RED}Erreur : profil inconnu '$PROFILE' (attendu : sq, hq, lb).${NC}" >&2; exit 1 ;;
+esac
+PIX_FMT="yuv422p"
+
+# --- Vérifications ---
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  echo -e "${RED}Erreur : 'ffmpeg' n'est pas installé.${NC}" >&2
+  exit 1
+fi
+
+# L'encodeur DNxHD/DNxHR doit être présent dans ffmpeg (case sans pipe : évite
+# tout faux négatif dû à SIGPIPE + pipefail).
+ENCODERS="$(ffmpeg -hide_banner -encoders 2>/dev/null || true)"
+case "$ENCODERS" in
+  *dnxhd*) : ;;
+  *) echo -e "${RED}Erreur : l'encodeur DNxHD/DNxHR est absent de votre ffmpeg.${NC}" >&2
+     exit 1 ;;
+esac
+
+if [ -n "$OUTDIR" ]; then
+  mkdir -p "$OUTDIR"
+fi
+
+# Compteurs (à plat, mis à jour par convert_file appelée dans le shell courant)
+n_ok=0; n_skip=0; n_fail=0
+
+# convert_file <src> <base_dir>
+#   base_dir : racine de parcours (pour reproduire l'arborescence avec -o),
+#              ou "" si le fichier a été passé directement en argument.
+convert_file() {
+  local in_file="$1"
+  local base_dir="$2"
+  local out_file rel
+
+  if [ -n "$OUTDIR" ]; then
+    if [ -n "$base_dir" ]; then
+      rel="${in_file#"$base_dir"/}"          # chemin relatif à la racine
+      out_file="$OUTDIR/${rel%.*}.mov"        # arborescence en miroir
+    else
+      out_file="$OUTDIR/$(basename "${in_file%.*}").mov"
+    fi
+  else
+    out_file="${in_file%.*}.mov"              # à côté de la source
+  fi
+
+  # Garde-fou : ne jamais écraser la source par elle-même (ex. un .mov sans -o).
+  if [ "$out_file" = "$in_file" ]; then
+    echo -e "${YELLOW}⏭  Ignoré (la sortie serait la source, utilise -o) : $in_file${NC}" >&2
+    n_skip=$((n_skip + 1))
+    return 0
+  fi
+
+  mkdir -p "$(dirname "$out_file")"
+
+  # Idempotence : on saute ce qui est déjà converti (sauf -f).
+  if [ -e "$out_file" ] && [ "$FORCE" != true ]; then
+    echo -e "${YELLOW}⏭  Ignoré (existe déjà, -f pour forcer) : $out_file${NC}"
+    n_skip=$((n_skip + 1))
+    return 0
+  fi
+
+  echo -e "${GREEN}▶  $in_file${NC}  ->  $out_file"
+  if ffmpeg -hide_banner -nostdin -y \
+      -i "$in_file" \
+      -map 0:v:0 -map 0:a? \
+      -c:v dnxhd -profile:v "$DNX_PROFILE" -pix_fmt "$PIX_FMT" \
+      -c:a pcm_s16le -ar 48000 \
+      "$out_file"; then
+    n_ok=$((n_ok + 1))
+  else
+    echo -e "${RED}✖  Échec de conversion : $in_file${NC}" >&2
+    rm -f "$out_file"                          # supprime le .mov partiel
+    n_fail=$((n_fail + 1))
+  fi
+  return 0
+}
+
+# --- Parcours des arguments ---
+for path in "$@"; do
+  if [ -d "$path" ]; then
+    # Dossier : on convertit récursivement les vidéos usuelles.
+    # (.mov exclu volontairement pour ne pas ré-attraper les sorties produites.)
+    while IFS= read -r -d '' f; do
+      convert_file "$f" "$path"
+    done < <(find "$path" -type f -regextype posix-extended \
+                 -iregex '.*\.(mp4|m4v|mkv|avi|webm)$' -print0)
+  elif [ -f "$path" ]; then
+    convert_file "$path" ""
+  else
+    echo -e "${RED}Erreur : introuvable : $path${NC}" >&2
+    n_fail=$((n_fail + 1))
+  fi
+done
+
+# --- Résumé ---
+echo ""
+echo -e "${GREEN}Terminé.${NC} Converties : $n_ok | Ignorées : $n_skip | Échecs : $n_fail"
+
+[ "$n_fail" -eq 0 ]
