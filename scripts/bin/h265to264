@@ -1,0 +1,358 @@
+#!/usr/bin/env bash
+# -------------------------------------------------------------
+#
+# Conversion de videos H.265 (HEVC) vers H.264 (AVC).
+#
+# L'audio, les sous-titres, les chapitres, les pistes jointes
+# et les metadonnees sont conserves tels quels : seule la piste
+# video est reencodee.
+#
+# -------------------------------------------------------------
+
+set -uo pipefail
+
+readonly PROG="${0##*/}"
+
+# --- Valeurs par defaut --------------------------------------
+
+CRF=20                  # qualite libx264 (18 = quasi transparent, 28 = petit)
+PRESET=medium           # preset libx264
+QP=22                   # qualite du mode materiel (VAAPI)
+AUDIO=copy              # codec audio ("copy" = aucun reencodage)
+AUDIO_BITRATE=192k      # utilise seulement si l'audio est reencode
+SUFFIX=.h264            # suffixe ajoute au nom du fichier de sortie
+OUTDIR=""               # dossier de sortie (defaut : a cote de la source)
+VAAPI_DEVICE="${VAAPI_DEVICE:-/dev/dri/renderD128}"
+
+USE_GPU=0
+REPLACE=0
+FORCE=0
+KEEP_10BIT=0
+DRY_RUN=0
+OVERWRITE=0
+RECURSIVE=0
+
+# Extensions parcourues quand on passe un dossier en argument
+readonly VIDEO_EXT="mkv mp4 m4v mov avi ts m2ts mts webm wmv flv mpg mpeg"
+
+# --- Affichage -----------------------------------------------
+
+if [[ -t 1 ]]; then
+	C_RESET=$'\e[0m'; C_BOLD=$'\e[1m'
+	C_RED=$'\e[31m'; C_GREEN=$'\e[32m'; C_YELLOW=$'\e[33m'; C_BLUE=$'\e[34m'
+else
+	C_RESET=''; C_BOLD=''; C_RED=''; C_GREEN=''; C_YELLOW=''; C_BLUE=''
+fi
+
+info() { printf '%s::%s %s\n' "$C_BLUE$C_BOLD" "$C_RESET" "$*"; }
+ok()   { printf '%s ok %s %s\n' "$C_GREEN$C_BOLD" "$C_RESET" "$*"; }
+warn() { printf '%s /!\\ %s %s\n' "$C_YELLOW$C_BOLD" "$C_RESET" "$*" >&2; }
+err()  { printf '%serreur%s %s\n' "$C_RED$C_BOLD" "$C_RESET" "$*" >&2; }
+die()  { err "$*"; exit 1; }
+
+usage() {
+	cat <<EOF
+${C_BOLD}$PROG${C_RESET} - convertit des videos H.265 (HEVC) en H.264 (AVC)
+
+${C_BOLD}Utilisation${C_RESET}
+  $PROG [OPTIONS] FICHIER|DOSSIER...
+
+${C_BOLD}Options${C_RESET}
+  -c, --crf N          qualite (0-51, defaut $CRF) ; plus bas = meilleure qualite
+  -p, --preset NOM     preset libx264 (defaut $PRESET)
+                       ultrafast fast medium slow veryslow ...
+  -g, --gpu            encodage materiel VAAPI (rapide, qualite moindre)
+      --qp N           qualite du mode --gpu (defaut $QP)
+      --device CHEMIN  peripherique VAAPI (defaut $VAAPI_DEVICE)
+  -a, --audio CODEC    reencoder l'audio (aac, ac3...) ; defaut : $AUDIO
+      --ab DEBIT       debit audio si reencodage (defaut $AUDIO_BITRATE)
+  -o, --outdir DIR     dossier de sortie
+  -s, --suffix TXT     suffixe du fichier de sortie (defaut "$SUFFIX")
+  -r, --replace        remplacer l'original apres une conversion reussie
+  -k, --keep-10bit     conserver la profondeur 10 bits (defaut : 8 bits)
+  -f, --force          convertir meme si la source n'est pas du H.265
+  -R, --recursive      parcourir les dossiers recursivement
+  -y, --yes            ecraser les fichiers de sortie existants
+  -n, --dry-run        afficher les commandes sans rien encoder
+  -h, --help           afficher cette aide
+
+${C_BOLD}Exemples${C_RESET}
+  $PROG film.mkv                      # film.h264.mkv, qualite par defaut
+  $PROG -c 18 -p slow serie/*.mkv     # meilleure qualite, plus lent
+  $PROG -g -R ~/Videos                # tout le dossier, encodage GPU
+  $PROG -r -y film.mkv                # remplace l'original sur place
+EOF
+}
+
+# --- Utilitaires ---------------------------------------------
+
+# Lit un champ du premier flux video
+probe_video() {
+	ffprobe -v error -select_streams v:0 \
+		-show_entries "stream=$2" -of default=nw=1:nk=1 -i "$1" 2>/dev/null | head -n 1
+}
+
+human_size() {
+	numfmt --to=iec --suffix=B --format='%.1f' "$1" 2>/dev/null || printf '%s' "$1"
+}
+
+human_time() {
+	local t=$1
+	printf '%dm%02ds' $((t / 60)) $((t % 60))
+}
+
+# Fichier temporaire en cours d'encodage, supprime si on interrompt
+CURRENT_TMP=""
+cleanup() {
+	if [[ -n $CURRENT_TMP && -e $CURRENT_TMP ]]; then
+		rm -f -- "$CURRENT_TMP"
+		warn "interrompu : fichier partiel supprime"
+	fi
+	exit 130
+}
+trap cleanup INT TERM
+
+# --- Analyse des arguments -----------------------------------
+
+declare -a ARGS=()
+
+while (($# > 0)); do
+	case "$1" in
+	-c | --crf)       CRF="${2:?valeur manquante pour $1}"; shift 2 ;;
+	-p | --preset)    PRESET="${2:?valeur manquante pour $1}"; shift 2 ;;
+	--qp)             QP="${2:?valeur manquante pour $1}"; shift 2 ;;
+	--device)         VAAPI_DEVICE="${2:?valeur manquante pour $1}"; shift 2 ;;
+	-a | --audio)     AUDIO="${2:?valeur manquante pour $1}"; shift 2 ;;
+	--ab)             AUDIO_BITRATE="${2:?valeur manquante pour $1}"; shift 2 ;;
+	-o | --outdir)    OUTDIR="${2:?valeur manquante pour $1}"; shift 2 ;;
+	-s | --suffix)    SUFFIX="${2-}"; shift 2 ;;
+	-g | --gpu)       USE_GPU=1; shift ;;
+	-r | --replace)   REPLACE=1; shift ;;
+	-k | --keep-10bit) KEEP_10BIT=1; shift ;;
+	-f | --force)     FORCE=1; shift ;;
+	-R | --recursive) RECURSIVE=1; shift ;;
+	-y | --yes)       OVERWRITE=1; shift ;;
+	-n | --dry-run)   DRY_RUN=1; shift ;;
+	-h | --help)      usage; exit 0 ;;
+	--)               shift; ARGS+=("$@"); break ;;
+	-*)               die "option inconnue : $1 (voir $PROG --help)" ;;
+	*)                ARGS+=("$1"); shift ;;
+	esac
+done
+
+((${#ARGS[@]} > 0)) || { usage >&2; exit 1; }
+
+command -v ffmpeg  >/dev/null || die "ffmpeg n'est pas installe"
+command -v ffprobe >/dev/null || die "ffprobe n'est pas installe"
+
+[[ -n $SUFFIX || $REPLACE -eq 1 || -n $OUTDIR ]] ||
+	die "un suffixe vide ecraserait la source : utilisez --replace ou --outdir"
+
+if ((REPLACE)) && [[ -n $OUTDIR ]]; then
+	die "--replace et --outdir sont incompatibles"
+fi
+
+if ((USE_GPU)); then
+	[[ -e $VAAPI_DEVICE ]] || die "peripherique VAAPI introuvable : $VAAPI_DEVICE"
+	# On capture la liste avant de la tester : un pipe vers grep -q ferait
+	# echouer ffmpeg (SIGPIPE) et fausserait le resultat a cause de pipefail.
+	encoders=$(ffmpeg -hide_banner -encoders 2>/dev/null)
+	[[ $encoders == *h264_vaapi* ]] ||
+		die "cette version de ffmpeg n'a pas l'encodeur h264_vaapi"
+fi
+
+if [[ -n $OUTDIR ]]; then
+	mkdir -p -- "$OUTDIR" || die "impossible de creer le dossier $OUTDIR"
+fi
+
+# --- Constitution de la liste des fichiers -------------------
+
+declare -a FILES=()
+
+for arg in "${ARGS[@]}"; do
+	if [[ -d $arg ]]; then
+		declare -a find_args=("$arg")
+		((RECURSIVE)) || find_args+=(-maxdepth 1)
+		find_args+=(-type f "(")
+		first_ext=1
+		for ext in $VIDEO_EXT; do
+			((first_ext)) || find_args+=(-o)
+			find_args+=(-iname "*.$ext")
+			first_ext=0
+		done
+		find_args+=(")")
+		while IFS= read -r -d '' f; do
+			FILES+=("$f")
+		done < <(find "${find_args[@]}" -print0 | sort -z)
+	elif [[ -f $arg ]]; then
+		FILES+=("$arg")
+	else
+		warn "introuvable, ignore : $arg"
+	fi
+done
+
+((${#FILES[@]} > 0)) || die "aucun fichier video a traiter"
+
+# --- Conversion ----------------------------------------------
+
+# 0 = converti, 1 = echec, 2 = ignore
+convert_file() {
+	local src="$1"
+	local codec pix_fmt dir base stem ext dst tmp nb_video
+	local -a cmd
+
+	codec=$(probe_video "$src" codec_name)
+	if [[ -z $codec ]]; then
+		err "aucun flux video : $src"
+		return 1
+	fi
+
+	if [[ $codec != hevc && $codec != h265 ]] && ((FORCE == 0)); then
+		warn "ignore (deja en $codec) : $src"
+		return 2
+	fi
+
+	dir=$(dirname -- "$src")
+	base=$(basename -- "$src")
+	stem="${base%.*}"
+	ext="${base##*.}"
+	[[ $ext == "$base" ]] && ext=mkv # fichier sans extension
+
+	[[ -n $OUTDIR ]] && dir="$OUTDIR"
+
+	if ((REPLACE)); then
+		dst="$src"
+	else
+		dst="$dir/$stem$SUFFIX.$ext"
+	fi
+
+	if [[ $dst == "$src" ]] && ((REPLACE == 0)); then
+		err "le fichier de sortie ecraserait la source : $src"
+		return 1
+	fi
+
+	if [[ -e $dst ]] && ((OVERWRITE == 0)) && ((REPLACE == 0)); then
+		warn "existe deja, ignore : $dst (utilisez -y pour ecraser)"
+		return 2
+	fi
+
+	# On encode dans un fichier temporaire puis on le met en place :
+	# la source n'est jamais touchee tant que l'encodage n'a pas reussi.
+	tmp="$dir/.$stem$SUFFIX.part.$ext"
+
+	nb_video=$(ffprobe -v error -select_streams v -show_entries stream=index \
+		-of csv=p=0 -i "$src" 2>/dev/null | wc -l)
+
+	cmd=(ffmpeg -hide_banner -nostdin -loglevel warning -stats -y)
+
+	if ((USE_GPU)); then
+		cmd+=(-hwaccel vaapi -hwaccel_device "$VAAPI_DEVICE" -hwaccel_output_format vaapi)
+	fi
+
+	# -map 0 garde tout (audio, sous-titres, pieces jointes, chapitres),
+	# -map -0:d? retire les flux de donnees qui cassent souvent le muxage.
+	cmd+=(-i "$src" -map 0 -map "-0:d?")
+
+	if [[ $AUDIO == copy ]]; then
+		cmd+=(-c:a copy)
+	else
+		cmd+=(-c:a "$AUDIO" -b:a "$AUDIO_BITRATE")
+	fi
+	cmd+=(-c:s copy -c:t copy)
+
+	# Seule la premiere piste video est reencodee ; les eventuelles autres
+	# (jaquette, miniature) sont recopiees telles quelles.
+	if ((USE_GPU)); then
+		cmd+=(-c:v:0 h264_vaapi -qp "$QP" -filter:v:0 scale_vaapi=format=nv12)
+	else
+		cmd+=(-c:v:0 libx264 -crf "$CRF" -preset "$PRESET")
+		# Le HEVC est souvent en 10 bits : on repasse en 8 bits (yuv420p),
+		# le H.264 10 bits n'etant lu par presque aucun lecteur materiel.
+		((KEEP_10BIT)) || cmd+=(-pix_fmt:v:0 yuv420p)
+	fi
+	local i
+	for ((i = 1; i < nb_video; i++)); do
+		cmd+=("-c:v:$i" copy)
+	done
+
+	case "${ext,,}" in
+	mp4 | m4v | mov) cmd+=(-movflags +faststart) ;;
+	esac
+
+	cmd+=("$tmp")
+
+	pix_fmt=$(probe_video "$src" pix_fmt)
+	info "${C_BOLD}$base${C_RESET} ($codec ${pix_fmt:-?}, $(human_size "$(stat -c %s -- "$src")"))"
+
+	if ((DRY_RUN)); then
+		printf '   '
+		printf '%q ' "${cmd[@]}"
+		printf '\n'
+		return 0
+	fi
+
+	CURRENT_TMP="$tmp"
+	local status=0
+	"${cmd[@]}" || status=$?
+	if ((status != 0)); then
+		rm -f -- "$tmp"
+		CURRENT_TMP=""
+		# ffmpeg renvoie 255 quand on l'interrompt (Ctrl-C) : dans ce cas on
+		# arrete tout le lot au lieu de passer au fichier suivant.
+		if ((status == 255 || status == 130 || status >= 128)); then
+			warn "interrompu : fichier partiel supprime"
+			exit 130
+		fi
+		err "echec de la conversion : $src"
+		return 1
+	fi
+
+	# Verification minimale avant de remplacer quoi que ce soit
+	if [[ ! -s $tmp ]] || [[ $(probe_video "$tmp" codec_name) != h264 ]]; then
+		rm -f -- "$tmp"
+		CURRENT_TMP=""
+		err "fichier de sortie invalide : $src"
+		return 1
+	fi
+
+	if ! mv -f -- "$tmp" "$dst"; then
+		rm -f -- "$tmp"
+		CURRENT_TMP=""
+		err "impossible d'ecrire $dst"
+		return 1
+	fi
+	CURRENT_TMP=""
+
+	local size_src size_dst delta
+	size_src=$(stat -c %s -- "$src" 2>/dev/null || echo 0)
+	size_dst=$(stat -c %s -- "$dst")
+	if ((REPLACE)); then
+		ok "$dst ($(human_size "$size_dst"))"
+	else
+		delta=$(awk -v a="$size_src" -v b="$size_dst" \
+			'BEGIN { if (a > 0) printf "%+.0f%%", (b - a) * 100 / a; else printf "?" }')
+		ok "$dst ($(human_size "$size_dst"), $delta)"
+	fi
+	return 0
+}
+
+converted=0
+skipped=0
+failed=0
+start=$SECONDS
+
+for f in "${FILES[@]}"; do
+	convert_file "$f"
+	case $? in
+	0) ((converted++)) ;;
+	2) ((skipped++)) ;;
+	*) ((failed++)) ;;
+	esac
+done
+
+if ((${#FILES[@]} > 1 || failed > 0)); then
+	printf '\n%s%d converti(s)%s, %d ignore(s), %d echec(s) en %s\n' \
+		"$C_BOLD" "$converted" "$C_RESET" "$skipped" "$failed" "$(human_time $((SECONDS - start)))"
+fi
+
+((failed == 0))

@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""
+davinciConvert — Convertit des vidéos vers un intermédiaire DNxHR .mov + audio PCM,
+importable dans DaVinci Resolve version gratuite (Linux).
+
+Pourquoi : la version gratuite ne décode pas les codecs propriétaires H.264/H.265
+ni l'audio AAC (réservés à Resolve Studio). Les MP4 n'apparaissent donc pas dans le
+Media Pool. On transcode vers DNxHR (codec « mezzanine » de montage) en conteneur
+.mov avec audio PCM 48 kHz, universellement lisible par la version gratuite.
+
+Dépendances :
+    Rich, déjà installé au niveau système :  sudo pacman -S python-rich
+    (ou :  pip install rich)
+    ffmpeg et ffprobe doivent être présents dans le PATH.
+
+Usage :
+    davinciConvert clip.mp4                      # -> clip.mov (profil sq) à côté
+    davinciConvert clip1.mp4 clip2.mp4           # plusieurs fichiers
+    davinciConvert -o converties mes_rushes/     # dossier -> arborescence miroir
+    davinciConvert -p lb -o proxies mes_rushes/  # profil léger (fichiers plus petits)
+    davinciConvert -f clip.mp4                   # force même si clip.mov existe déjà
+"""
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+try:
+    from rich.console import Console
+    from rich.markup import escape
+    from rich.panel import Panel
+    from rich.progress import (
+        BarColumn,
+        Progress,
+        SpinnerColumn,
+        TaskProgressColumn,
+        TextColumn,
+        TimeElapsedColumn,
+    )
+    from rich.table import Table
+except ImportError:
+    print("❌ Rich n'est pas installé. Lance : sudo pacman -S python-rich  (ou pip install rich)")
+    sys.exit(1)
+
+console = Console()
+
+# ──────────────────────────────────────────────
+# Constantes
+# ──────────────────────────────────────────────
+
+# Profil demandé -> profil DNxHR ffmpeg (tous en yuv422p 8 bits)
+PROFILES = {"sq": "dnxhr_sq", "hq": "dnxhr_hq", "lb": "dnxhr_lb"}
+PIX_FMT = "yuv422p"
+SAMPLE_RATE = 48000
+
+# Extensions parcourues dans un dossier (.mov exclu : évite de ré-attraper les sorties)
+VIDEO_EXTS = {".mp4", ".m4v", ".mkv", ".avi", ".webm"}
+
+
+# ──────────────────────────────────────────────
+# Vérifications & sondes
+# ──────────────────────────────────────────────
+
+def check_deps() -> None:
+    """Vérifie ffmpeg, ffprobe et la présence de l'encodeur DNxHD/DNxHR."""
+    for cmd in ("ffmpeg", "ffprobe"):
+        if shutil.which(cmd) is None:
+            console.print(f"[red]❌ '{cmd}' n'est pas installé (paquet ffmpeg).[/]")
+            sys.exit(1)
+    encoders = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-encoders"],
+        capture_output=True, text=True,
+    ).stdout
+    if "dnxhd" not in encoders:
+        console.print("[red]❌ L'encodeur DNxHD/DNxHR est absent de votre ffmpeg.[/]")
+        sys.exit(1)
+
+
+def probe_duration(path: Path) -> float | None:
+    """Durée du média en secondes (ou None si indéterminable)."""
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", str(path)],
+        capture_output=True, text=True,
+    )
+    try:
+        return float(out.stdout.strip())
+    except ValueError:
+        return None
+
+
+# ──────────────────────────────────────────────
+# Résolution des chemins de sortie
+# ──────────────────────────────────────────────
+
+def resolve_dst(src: Path, base_dir: Path | None, outdir: Path | None) -> Path:
+    """
+    Calcule le .mov de sortie :
+      - avec -o + parcours de dossier -> arborescence en miroir sous OUTDIR ;
+      - avec -o + fichier isolé       -> OUTDIR/basename.mov ;
+      - sans -o                       -> .mov à côté de la source.
+    """
+    if outdir is not None:
+        if base_dir is not None:
+            return (outdir / src.relative_to(base_dir)).with_suffix(".mov")
+        return outdir / (src.stem + ".mov")
+    return src.with_suffix(".mov")
+
+
+# ──────────────────────────────────────────────
+# Conversion d'un fichier
+# ──────────────────────────────────────────────
+
+def convert_one(src: Path, dst: Path, dnx_profile: str,
+                progress: Progress, task_id) -> bool:
+    """Transcode src -> dst en DNxHR + PCM. Retourne True si succès."""
+    total = probe_duration(src)
+    progress.reset(task_id, total=total, completed=0, visible=True,
+                   description=f"[cyan]{escape(src.name)}[/]")
+
+    cmd = [
+        "ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+        "-progress", "pipe:1", "-i", str(src),
+        "-map", "0:v:0", "-map", "0:a?",
+        "-c:v", "dnxhd", "-profile:v", dnx_profile, "-pix_fmt", PIX_FMT,
+        "-c:a", "pcm_s16le", "-ar", str(SAMPLE_RATE),
+        str(dst),
+    ]
+
+    err = ""
+    with tempfile.TemporaryFile(mode="w+") as errf:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=errf, text=True)
+        try:
+            for line in proc.stdout:            # ffmpeg -progress : une paire clé=valeur par ligne
+                if total and line.startswith("out_time_us="):
+                    val = line.strip().split("=", 1)[1]
+                    if val.isdigit():
+                        progress.update(task_id, completed=min(int(val) / 1_000_000, total))
+            rc = proc.wait()
+        except KeyboardInterrupt:
+            proc.terminate()
+            proc.wait()
+            dst.unlink(missing_ok=True)         # nettoie le .mov partiel
+            raise
+        if rc != 0:
+            errf.seek(0)
+            err = errf.read()
+
+    if rc != 0:
+        dst.unlink(missing_ok=True)
+        progress.update(task_id, visible=False)
+        console.print(f"[red]✖ Échec : {escape(str(src))}[/]")
+        if err.strip():
+            console.print(err.strip(), style="red", markup=False)
+        return False
+
+    progress.update(task_id, total=(total or 1), completed=(total or 1))
+    return True
+
+
+# ──────────────────────────────────────────────
+# CLI
+# ──────────────────────────────────────────────
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="davinciConvert",
+        description="🎬 Convertit des vidéos en DNxHR .mov (importable dans DaVinci Resolve gratuit)",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Exemples :
+  davinciConvert clip.mp4                      # -> clip.mov (profil sq) à côté
+  davinciConvert clip1.mp4 clip2.mp4           # plusieurs fichiers
+  davinciConvert -o converties mes_rushes/     # dossier -> arborescence miroir
+  davinciConvert -p lb -o proxies mes_rushes/  # profil léger (fichiers plus petits)
+  davinciConvert -f clip.mp4                   # force même si clip.mov existe déjà
+""",
+    )
+    parser.add_argument("paths", nargs="+", help="Fichiers vidéo et/ou dossiers à convertir")
+    parser.add_argument("-p", "--profile", choices=("sq", "hq", "lb"), default="sq",
+                        help="Profil DNxHR : sq (défaut), hq, lb")
+    parser.add_argument("-o", "--output", default=None,
+                        help="Dossier de sortie (défaut : à côté de chaque source)")
+    parser.add_argument("-f", "--force", action="store_true",
+                        help="Forcer la reconversion même si le .mov existe déjà")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    check_deps()
+
+    dnx_profile = PROFILES[args.profile]
+    outdir = Path(args.output) if args.output else None
+    if outdir is not None:
+        outdir.mkdir(parents=True, exist_ok=True)
+
+    # --- Collecte des travaux ---
+    jobs: list[tuple[Path, Path]] = []
+    skipped: list[tuple[Path, str]] = []
+    missing: list[Path] = []
+
+    for raw in args.paths:
+        path = Path(raw)
+        if path.is_dir():
+            sources = [(f, path) for f in sorted(path.rglob("*"))
+                       if f.is_file() and f.suffix.lower() in VIDEO_EXTS]
+        elif path.is_file():
+            sources = [(path, None)]
+        else:
+            missing.append(path)
+            continue
+
+        for src, base in sources:
+            dst = resolve_dst(src, base, outdir)
+            if dst.resolve() == src.resolve():
+                skipped.append((src, "la sortie serait la source (utilise -o)"))
+            elif dst.exists() and not args.force:
+                skipped.append((src, "déjà converti (-f pour forcer)"))
+            else:
+                jobs.append((src, dst))
+
+    # --- Panneau d'en-tête ---
+    dest = f"[bold]{escape(str(outdir))}[/]" if outdir else "à côté de chaque source"
+    console.print(Panel(
+        f"Profil DNxHR : [bold]{args.profile}[/] ({dnx_profile})\n"
+        f"Sortie       : {dest}\n"
+        f"À convertir  : [bold]{len(jobs)}[/] fichier(s)"
+        + (f"   ·   ignorés : {len(skipped)}" if skipped else "")
+        + (f"   ·   introuvables : {len(missing)}" if missing else ""),
+        title="davinciConvert", border_style="cyan", expand=False,
+    ))
+
+    # --- Conversion ---
+    n_ok = 0
+    failures: list[Path] = []
+
+    if jobs:
+        columns = [
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            BarColumn(),
+            TaskProgressColumn(),
+            TimeElapsedColumn(),
+        ]
+        try:
+            with Progress(*columns, console=console) as progress:
+                total_task = (progress.add_task("[bold]Total[/]", total=len(jobs))
+                              if len(jobs) > 1 else None)
+                file_task = progress.add_task("préparation…", total=None, visible=False)
+
+                for src, dst in jobs:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    if convert_one(src, dst, dnx_profile, progress, file_task):
+                        n_ok += 1
+                    else:
+                        failures.append(src)
+                    if total_task is not None:
+                        progress.advance(total_task)
+
+                progress.update(file_task, visible=False)
+        except KeyboardInterrupt:
+            console.print("\n[yellow]⏹  Interrompu. Le fichier en cours a été annulé.[/]")
+            sys.exit(130)
+
+    # --- Détails ignorés / introuvables ---
+    for src, reason in skipped:
+        console.print(f"[yellow]⏭  Ignoré[/] {escape(str(src))} — {reason}")
+    for path in missing:
+        console.print(f"[red]✖ Introuvable :[/] {escape(str(path))}")
+
+    # --- Table de résumé ---
+    table = Table(title="Résumé", show_header=True, header_style="bold")
+    table.add_column("Statut")
+    table.add_column("Nombre", justify="right")
+    table.add_row("[green]Converties[/]", str(n_ok))
+    table.add_row("[yellow]Ignorées[/]", str(len(skipped)))
+    table.add_row("[red]Échecs[/]", str(len(failures) + len(missing)))
+    console.print(table)
+
+    sys.exit(1 if (failures or missing) else 0)
+
+
+if __name__ == "__main__":
+    main()
